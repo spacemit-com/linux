@@ -48,6 +48,17 @@ int riscv_v_setup_vsize(void)
 	this_vsize = csr_read(CSR_VLENB) * 32;
 	riscv_v_disable();
 
+#ifdef CONFIG_SPACEMIT_HMP
+	/*
+	 * K3 X100 cores have VLEN=256 (1 KiB of vector state) and A100 cores
+	 * have VLEN=1024 (4 KiB). The context caches are created from the boot
+	 * hart's value before the A100 harts come up, so size for the largest.
+	 */
+	if (!riscv_v_vsize)
+		riscv_v_vsize = max(this_vsize, 4096UL);
+	return 0;
+#endif
+
 	if (!riscv_v_vsize) {
 		riscv_v_vsize = this_vsize;
 		return 0;
